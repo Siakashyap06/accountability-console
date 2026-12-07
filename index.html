@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14 St–Union Sq · Station Owner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="bar">
+    <div class="station">
+      <span class="sname">14 St–Union Sq</span>
+      <span class="bullets" aria-label="Lines L, N, Q, R, W, 4, 5, 6"><i class="b-l">L</i><i class="b-y">N</i><i class="b-y">Q</i><i class="b-y">R</i><i class="b-y">W</i><i class="b-g">4</i><i class="b-g">5</i><i class="b-g">6</i></span>
+      <span class="live-state"><span id="reportState"></span><span id="staffLine"></span></span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Mode">
+      <a href="#live" role="tab" id="tab-live">Live Monitoring</a>
+      <a href="#accountability" role="tab" id="tab-acct">Accountability</a>
+    </nav>
+    <div class="owner">
+      <button class="controls" id="controlsBtn" aria-haspopup="dialog">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Station controls
+      </button>
+      <span class="who">Marcus Hale, Station Owner</span>
+      <b id="clock">01:30</b>
+    </div>
+  </header>
+
+  <!-- ===================== LIVE MONITORING ===================== -->
+  <main id="live" class="live">
+    <section class="stage">
+      <div class="switcher" id="switcher" aria-label="Active incidents"></div>
+      <div class="map" id="mapBox">
+        <svg id="map" role="img" aria-label="Station section with live incidents">
+          <g id="base"></g><g id="hatchG"></g><g id="routes"></g><g id="ghosts"></g><g id="staffG"></g><g id="pins"></g>
+        </svg>
+      </div>
+      <div class="paused-note" id="pausedNote" hidden></div>
+      <footer class="status">
+        <div class="legend" aria-label="Legend">
+          <span><i class="lg-u"></i>Waiting for help</span>
+          <span><i class="lg-r"></i>Being helped</span>
+          <span><i class="lg-sos"></i>SOS alert</span>
+          <span><i class="lg-s"></i>Responder</span>
+          <span><i class="lg-n"></i>Station point</span>
+        </div>
+      </footer>
+    </section>
+    <aside class="act" id="act" aria-live="polite"></aside>
+  </main>
+
+  <!-- ===================== ACCOUNTABILITY ===================== -->
+  <main id="acct" class="acct" hidden>
+    <div class="acct-in">
+      <header class="a-head">
+        <div>
+          <h1>Accountability</h1>
+          <p class="period" id="period"></p>
+        </div>
+        <div class="range" role="group" aria-label="Date range">
+          <button data-range="7">7 nights</button><button data-range="14">14 nights</button><button data-range="30" class="on" aria-pressed="true">30 nights</button>
+        </div>
+      </header>
+    </div>
+    <nav class="secnav" aria-label="Sections">
+      <div class="secnav-in">
+        <button data-go="s-overview" class="on">Overview</button>
+        <button data-go="s-notices">Notices <span id="navNotices"></span></button>
+        <button data-go="s-records">Incident records</button>
+        <button data-go="s-patterns">Patterns</button>
+        <button class="actionline" id="actionLine" data-go="s-notices"></button>
+      </div>
+    </nav>
+    <div class="acct-in">
+      <section class="a-sec overview" id="s-overview">
+        <h2 class="sec-t">Overview</h2>
+        <p class="lede" id="lede"></p>
+        <div class="ov-grid">
+          <figure class="fig-wrap">
+            <figcaption><b>Time for a responder to reach the rider</b><span id="respCap">One mark per incident. Red marks missed the five-minute standard.</span></figcaption>
+            <div class="fig" id="figResp" style="height:176px"></div>
+          </figure>
+          <figure class="fig-wrap">
+            <figcaption><b>How incidents ended</b><span>Closing a report is not the same as the rider confirming she is safe.</span></figcaption>
+            <div id="figOutcome"></div>
+          </figure>
+        </div>
+        <figure class="fig-wrap">
+          <figcaption><b>Reports per night</b><span>Closed in black, unresolved in red. ▲ marks a night when reporting was paused.</span></figcaption>
+          <div class="fig" id="figNights" style="height:168px"></div>
+        </figure>
+      </section>
+
+      <section class="a-sec" id="s-notices">
+        <h2 class="sec-t">Accountability notices <span id="noticeCount"></span></h2>
+        <p class="sec-sub">Issued under the Public Space Accountability Act (2034). A notice closes only when the Transit Safety Board verifies the corrective action. Acknowledging it does not close it.</p>
+        <ol class="notices" id="notices"></ol>
+        <div class="missed">
+          <h3>Missed response standard <span id="missedCount"></span></h3>
+          <p class="sec-sub">The Act requires a responder to reach the rider within five minutes. These incidents did not, slowest first.</p>
+          <div class="scroll"><table class="records compact"><thead><tr><th>Night</th><th>ID</th><th>Incident</th><th>Location</th><th class="r">Response</th><th class="r">Over by</th></tr></thead><tbody id="missedRows"></tbody></table></div>
+          <button class="btn-line more" id="missedMore" hidden></button>
+        </div>
+      </section>
+
+      <section class="a-sec" id="s-records">
+        <div class="rec-head">
+          <h2 class="sec-t">Incident records</h2>
+          <button class="btn-line" id="copyCsv"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>Export CSV</button>
+        </div>
+        <div class="filters">
+          <label>Search<input id="fSearch" type="search" placeholder="ID, incident or location" /></label>
+          <label>Location<select id="fZone"></select></label>
+          <label>Outcome<select id="fOutcome"></select></label>
+          <label class="chk"><input id="fDelayed" type="checkbox" /> Missed five-minute standard</label>
+          <button class="textlink" id="fClear" hidden>Clear filters</button>
+          <span class="fcount" id="fCount"></span>
+        </div>
+        <div class="scroll">
+          <table class="records">
+            <thead><tr><th>Night</th><th>Time</th><th>ID</th><th>Incident</th><th>Location</th><th class="r">Response</th><th>Status</th><th>Reporter</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <button class="btn-line more" id="more">Show 25 more</button>
+        <p class="fine">Prototype records for the speculative world (NYC, 2035). Export copies the filtered records as CSV for a spreadsheet. Tonight’s incidents are added as they close.</p>
+      </section>
+
+      <section class="a-sec patterns" id="s-patterns">
+        <h2 class="sec-t">Patterns</h2>
+        <div class="ov-grid">
+          <figure class="fig-wrap"><figcaption><b>Where incidents happen</b><span>Share of reports by location.</span></figcaption><div id="figWhere"></div></figure>
+          <figure class="fig-wrap"><figcaption><b>When incidents happen</b><span>Reports by hour of the night.</span></figcaption><div class="fig" id="figWhen" style="height:188px"></div></figure>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================== PROTECTED: PAUSE REPORTING ===================== -->
+  <div class="scrim" id="admin" hidden>
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+      <p class="dlg-k">Station controls · restricted action</p>
+      <h2 id="dlgT">Pause rider reporting</h2>
+      <p>While paused, riders who try to report through Safely are turned away. Every minute is published on the public map and added to your accountability record. More than 15 minutes in a month triggers a Transit Safety Board audit.</p>
+      <fieldset>
+        <legend>Reason, recorded for audit</legend>
+        <label><input type="radio" name="why" value="Safely relay maintenance" /> Safely relay maintenance</label>
+        <label><input type="radio" name="why" value="Station closed to the public" /> Station closed to the public</label>
+        <label><input type="radio" name="why" value="Emergency services in control of the station" /> Emergency services in control of the station</label>
+        <label><input type="radio" name="why" value="Other, explained to the Board" /> Other, explained to the Board</label>
+      </fieldset>
+      <label class="ack"><input type="checkbox" id="ackPause" /> I understand this pause is recorded and shown on the public map.</label>
+      <div class="dlg-row">
+        <button class="btn-plain" id="cancelPause">Cancel</button>
+        <button class="btn-danger" id="confirmPause" disabled>Pause reporting</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
